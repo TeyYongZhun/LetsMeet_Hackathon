@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Source for assets/workflow-1.png … workflow-6.png (README walkthrough).
+<!-- Source for assets/workflow-1.png … workflow-7.png (README walkthrough).
      Open with ?p=N to show only phone N. Render each with headless Chrome:
      chrome --headless=new --hide-scrollbars --force-device-scale-factor=2.5 --window-size=400,900 --default-background-color=00000000 --virtual-time-budget=8000 --screenshot=workflow-N.png "workflow.html?p=N" -->
 <html>
@@ -59,6 +59,8 @@
   .out .bubble.tail::before { left: auto; right: -7px; transform: scaleX(-1);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M9 0v15H1.2c-.9 0-1.3-1-.7-1.6C4.6 9.6 8.4 5.6 9 0z' fill='%232b5278'/%3E%3C/svg%3E"); }
   .name { font-size: 14px; font-weight: 500; margin-bottom: 1px; }
+  .name.adm { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .badge { font-size: 12.5px; font-weight: 400; color: #a99bff; background: rgba(169, 155, 255, .14); padding: 1px 8px; border-radius: 9px; line-height: 1.4; }
   .meta { float: right; font-size: 12px; color: #6d8094; margin: 7px 0 -5px 10px; display: flex; gap: 3px; align-items: center; }
   .out .meta { color: #7eaad6; }
   .bubble i { color: #a7b6c6; font-style: italic; }
@@ -76,6 +78,30 @@
   .doc .fn { font-size: 15px; font-weight: 500; }
   .doc .sz { font-size: 13px; color: #7f91a4; margin-top: 2px; }
   .caption { margin-top: 6px; }
+
+  /* Admin rights screen (step 2) */
+  .phone.settings { background: #0e1621; }
+  .sheader { height: 56px; background: #17212b; display: flex; align-items: center; padding: 0 14px 0 6px; gap: 14px; }
+  .sheader .back { width: 34px; display: grid; place-items: center; }
+  .sheader b { flex: 1; font-weight: 500; font-size: 19px; }
+  .sbody { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: #17212b; }
+  .who { display: flex; align-items: center; gap: 16px; padding: 18px 20px; }
+  .who .big { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #0b1020; flex: none; }
+  .who .big img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.16); }
+  .who b { display: block; font-weight: 500; font-size: 18px; }
+  .who span { display: block; font-size: 14.5px; color: #7f91a4; margin-top: 3px; }
+  .shead { color: #5eb5f7; font-weight: 500; font-size: 15px; padding: 16px 20px 6px; }
+  .opt { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 52px; font-size: 16.5px; position: relative; }
+  .opt .dim { color: #7f91a4; font-size: 14px; margin-left: 8px; }
+  .opt.hl { background: rgba(94, 181, 247, .13); box-shadow: inset 3px 0 0 #5eb5f7; }
+  .tg { width: 38px; height: 16px; border-radius: 8px; background: #3a4757; position: relative; flex: none; }
+  .tg::after { content: ""; position: absolute; top: -4px; left: -2px; width: 24px; height: 24px; border-radius: 50%; background: #8596a8; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .tg.on { background: #3f7fc4; }
+  .tg.on::after { left: auto; right: -2px; background: #fff; }
+  .sfoot { color: #7f91a4; font-size: 13.5px; line-height: 1.4; padding: 10px 20px 14px; }
+  .note { margin: 4px 14px 0; background: #182533; border: 1px solid rgba(169, 155, 255, .35); border-radius: 14px; padding: 11px 14px; font-size: 14.5px; line-height: 1.42; }
+  .note .name { color: #a99bff; }
 
   .composer { height: 54px; background: #17212b; display: flex; align-items: center; padding: 0 14px; gap: 14px; color: #6d7f8f; font-size: 16px; flex: none; }
   .composer .ph { flex: 1; }
@@ -118,8 +144,37 @@
   </div>
 </div>
 
-<!-- ============ 2. Enable: Ready! + quick guide ============ -->
-<div class="phone" data-time="8:01">
+<!-- ============ 2. Make it an admin: only "Pin messages" ============ -->
+<div class="phone settings" data-time="8:00" data-screen="settings">
+  <div class="top"><div class="sheader">
+    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+    <b>Admin rights</b>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div></div>
+  <div class="sbody">
+    <div class="card who">
+      <div class="big"><img src="avatar-2048.png" alt="" /></div>
+      <div><b>LetsMeet</b><span>has access to messages</span></div>
+    </div>
+    <div class="card">
+      <div class="shead">What can this admin do?</div>
+      <div class="opt">Change group info<div class="tg"></div></div>
+      <div class="opt">Delete messages<div class="tg"></div></div>
+      <div class="opt">Ban users<div class="tg"></div></div>
+      <div class="opt">Invite users via link<div class="tg"></div></div>
+      <div class="opt hl">Pin messages<div class="tg on"></div></div>
+      <div class="opt"><span>Manage stories<span class="dim">0/3</span></span><div class="tg"></div></div>
+      <div class="opt">Manage video chats<div class="tg"></div></div>
+      <div class="opt">Remain anonymous<div class="tg"></div></div>
+      <div class="opt">Add new admins<div class="tg"></div></div>
+      <div class="sfoot">This admin will not be able to add new admins.</div>
+    </div>
+    <div class="note"><div class="name"><b>LetsMeet</b> only needs this one</div>📌 <b>Pin messages</b> lets it pin the final time. Being an admin also lets it read the chat once you tag it. Turn everything else off.</div>
+  </div>
+</div>
+
+<!-- ============ 3. Enable: Ready! + quick guide ============ -->
+<div class="phone" data-admin data-time="8:01">
   <div class="chat">
     <div class="row out">
       <div class="stack"><div class="bubble tail">ok I'm adding a bot for this 😎<span class="meta">7:59 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
@@ -140,8 +195,8 @@
   </div>
 </div>
 
-<!-- ============ 3. Tag to listen, friends chat ============ -->
-<div class="phone" data-time="8:10">
+<!-- ============ 4. Tag to listen, friends chat ============ -->
+<div class="phone" data-admin data-time="8:10">
   <div class="chat">
     <div class="row">
       <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
@@ -184,8 +239,8 @@
   </div>
 </div>
 
-<!-- ============ 4. Tag "plan": the bot posts the times people said ============ -->
-<div class="phone" data-time="8:12">
+<!-- ============ 5. Tag "plan": the bot posts the times people said ============ -->
+<div class="phone" data-admin data-time="8:12">
   <div class="chat">
     <div class="row">
       <div class="av" style="background:linear-gradient(#ff8ec5,#e0569a)">C</div>
@@ -227,8 +282,8 @@
   </div>
 </div>
 
-<!-- ============ 5. Votes in: final check, locked, pinned, calendar ============ -->
-<div class="phone" data-time="8:41" data-pinned="🔒 Locked: Tue 8 Dec · 8–11 PM">
+<!-- ============ 6. Votes in: final check, locked, pinned, calendar ============ -->
+<div class="phone" data-admin data-time="8:41" data-pinned="🔒 Locked: Tue 8 Dec · 8–11 PM">
   <div class="chat">
     <div class="row">
       <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
@@ -268,8 +323,8 @@
   </div>
 </div>
 
-<!-- ============ 6. /cancel: stop listening and forget ============ -->
-<div class="phone" data-time="9:32" data-pinned="🔒 Locked: Tue 8 Dec · 8–11 PM">
+<!-- ============ 7. /cancel: stop listening and forget ============ -->
+<div class="phone" data-admin data-time="9:32" data-pinned="🔒 Locked: Tue 8 Dec · 8–11 PM">
   <div class="chat">
     <div class="row">
       <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
@@ -333,8 +388,18 @@
 
   const only = Number(new URLSearchParams(location.search).get("p")) || 0;
   document.querySelectorAll(".phone").forEach((ph, i) => {
-    ph.insertAdjacentHTML("afterbegin", `<div class="top"><div class="status"><span>${ph.dataset.time}</span><span class="icons">${ICONS}</span></div>${HEADER}${ph.dataset.pinned ? PIN(ph.dataset.pinned) : ""}</div>`);
-    ph.insertAdjacentHTML("beforeend", COMPOSER);
+    if (ph.dataset.screen === "settings") {
+      ph.querySelector(".top").insertAdjacentHTML("afterbegin", `<div class="status"><span>${ph.dataset.time}</span><span class="icons">${ICONS}</span></div>`);
+    } else {
+      ph.insertAdjacentHTML("afterbegin", `<div class="top"><div class="status"><span>${ph.dataset.time}</span><span class="icons">${ICONS}</span></div>${HEADER}${ph.dataset.pinned ? PIN(ph.dataset.pinned) : ""}</div>`);
+      ph.insertAdjacentHTML("beforeend", COMPOSER);
+    }
+    // Once promoted in step 2, Telegram shows an "admin" badge next to the bot's name.
+    if (ph.hasAttribute("data-admin")) {
+      ph.querySelectorAll(".name").forEach((n) => {
+        if (n.textContent.trim() === "LetsMeet") { n.classList.add("adm"); n.insertAdjacentHTML("beforeend", `<span class="badge">admin</span>`); }
+      });
+    }
     if (only && i + 1 !== only) ph.style.display = "none";
   });
 </script>

@@ -65,30 +65,37 @@ the group only ever sees counts ("3 free in chat", "4/5 likely free"), never rea
       LetsMeet explains what it does and reads nothing until an admin taps <b>Enable</b>.
     </td>
     <td align="center" valign="top" width="33%">
-      <img src="assets/workflow-2.png" alt="Ana taps Enable; the bot says it's ready and posts its quick guide, commands and how to edit a poll" width="250" /><br/>
-      <b>2. Enable it</b><br/>
-      An admin taps <b>Enable</b>. LetsMeet says it's ready and posts a quick guide, its commands and how to edit a poll.
+      <img src="assets/workflow-2.png" alt="Telegram's Admin rights screen for LetsMeet with only Pin messages turned on" width="250" /><br/>
+      <b>2. Make it an admin</b><br/>
+      In the group, promote LetsMeet to admin and turn on <b>only Pin messages</b>. That lets it read the chat once tagged and pin the final time.
     </td>
     <td align="center" valign="top" width="33%">
-      <img src="assets/workflow-3.png" alt="Ana tags the bot, it starts listening, and friends say when they're free" width="250" /><br/>
-      <b>3. Tag it to listen</b><br/>
-      Tag <code>@MyLetsMeetBot</code>. It starts listening while friends chat about when they're free.
+      <img src="assets/workflow-3.png" alt="Ana taps Enable; the bot says it's ready and posts its quick guide, commands and how to edit a poll" width="250" /><br/>
+      <b>3. Enable it</b><br/>
+      An admin taps <b>Enable</b>. LetsMeet says it's ready and posts a quick guide, its commands and how to edit a poll.
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="33%">
-      <img src="assets/workflow-4.png" alt="Ana types @MyLetsMeetBot plan and the bot posts a vote card with the times people mentioned" width="250" /><br/>
-      <b>4. Tag it to plan</b><br/>
+      <img src="assets/workflow-4.png" alt="Ana tags the bot, it starts listening, and friends say when they're free" width="250" /><br/>
+      <b>4. Tag it to listen</b><br/>
+      Tag <code>@MyLetsMeetBot</code>. It starts listening while friends chat about when they're free.
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="assets/workflow-5.png" alt="Ana types @MyLetsMeetBot plan and the bot posts a vote card with the times people mentioned" width="250" /><br/>
+      <b>5. Tag it to plan</b><br/>
       Say <code>@MyLetsMeetBot plan</code>. It stops listening and posts the times people mentioned.
     </td>
     <td align="center" valign="top" width="33%">
-      <img src="assets/workflow-5.png" alt="Votes come in, the organizer confirms, and the locked time is pinned with a calendar invite" width="250" /><br/>
-      <b>5. Vote, lock and pin</b><br/>
+      <img src="assets/workflow-6.png" alt="Votes come in, the organizer confirms, and the locked time is pinned with a calendar invite" width="250" /><br/>
+      <b>6. Vote, lock and pin</b><br/>
       Everyone taps. When enough agree, the organizer confirms, and the time is pinned with a calendar invite.
     </td>
-    <td align="center" valign="top" width="33%">
-      <img src="assets/workflow-6.png" alt="Someone tags the bot by mistake and Ana types /cancel, so it stops listening and forgets what it heard" width="250" /><br/>
-      <b>6. Cancel anytime</b><br/>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="3">
+      <img src="assets/workflow-7.png" alt="Someone tags the bot by mistake and Ana types /cancel, so it stops listening and forgets what it heard" width="250" /><br/>
+      <b>7. Cancel anytime</b><br/>
       <code>/cancel</code> stops it listening and forgets everything it heard.
     </td>
   </tr>

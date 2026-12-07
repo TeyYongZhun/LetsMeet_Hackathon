@@ -18,11 +18,14 @@ if [ "$RUN_USER" = "root" ]; then
 fi
 
 # 1. Swap: e2-micro has 1 GB RAM, and npm ci can run out of memory without it.
-if [ "$(swapon --show --noheadings | wc -l)" -eq 0 ]; then
+# (swapon lives in /sbin, which isn't on a normal user's PATH, so check /proc/swaps instead.)
+if [ "$(tail -n +2 /proc/swaps | wc -l)" -eq 0 ]; then
   say "Adding a 1 GB swap file"
-  sudo fallocate -l 1G /swapfile
-  sudo chmod 600 /swapfile
-  sudo mkswap /swapfile >/dev/null
+  if [ ! -f /swapfile ]; then
+    sudo fallocate -l 1G /swapfile
+    sudo chmod 600 /swapfile
+    sudo mkswap /swapfile >/dev/null
+  fi
   sudo swapon /swapfile
   grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi

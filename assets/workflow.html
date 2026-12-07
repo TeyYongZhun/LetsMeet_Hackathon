@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<!-- Source for assets/workflow-1.png … workflow-6.png (README walkthrough).
+     Open with ?p=N to show only phone N. Render each with headless Chrome:
+     chrome --headless=new --hide-scrollbars --force-device-scale-factor=2.5 --window-size=400,900 --default-background-color=00000000 --virtual-time-budget=8000 --screenshot=workflow-N.png "workflow.html?p=N" -->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Color+Emoji&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body { font-family: "Roboto", "Noto Color Emoji", sans-serif; color: #f5f5f5; -webkit-font-smoothing: antialiased; }
+  .wrap { display: flex; gap: 30px; flex-wrap: wrap; }
+  .phone { width: 400px; height: 900px; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; background: #0e1621; position: relative; }
+
+  .status { height: 30px; background: #17212b; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 13px; font-weight: 500; }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .header { height: 56px; background: #17212b; display: flex; align-items: center; padding: 0 10px 0 6px; gap: 10px; }
+  .header .back { width: 34px; display: grid; place-items: center; }
+  .gav { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(#ffb15a, #f07a3c); display: grid; place-items: center; font-weight: 500; font-size: 15px; }
+  .header .title { flex: 1; line-height: 1.25; }
+  .header .title b { font-weight: 500; font-size: 16.5px; display: block; }
+  .header .title span { font-size: 13.5px; color: #7f91a4; }
+  .header .act { display: flex; gap: 20px; padding-right: 8px; }
+  .top { box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25); position: relative; z-index: 2; flex: none; }
+
+  .pinned { background: #17212b; border-top: 1px solid #0f1923; display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 14px; }
+  .pinned .line { width: 2.5px; height: 34px; border-radius: 2px; background: #5eb5f7; flex: none; }
+  .pinned .t { flex: 1; line-height: 1.3; min-width: 0; }
+  .pinned .t b { display: block; color: #5eb5f7; font-size: 14px; font-weight: 500; }
+  .pinned .t span { display: block; font-size: 14px; color: #e9eef3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .chat { flex: 1; min-height: 0; overflow: hidden; padding: 10px 8px 8px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+    background-color: #0e1621;
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(60, 90, 140, .18), transparent 45%),
+      radial-gradient(circle at 85% 70%, rgba(80, 60, 140, .16), transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='1.6'%3E%3Ccircle cx='20' cy='22' r='7'/%3E%3Cpath d='M70 15l6 10h-12z'/%3E%3Crect x='92' y='60' width='14' height='14' rx='3'/%3E%3Cpath d='M30 80c5-6 12-6 16 0'/%3E%3Cpath d='M78 95l4 4 8-9'/%3E%3Ccircle cx='100' cy='20' r='3'/%3E%3Cpath d='M10 105h14M17 98v14'/%3E%3C/svg%3E");
+  }
+  .chat > * { flex: none; }
+  .date, .svc { align-self: center; background: rgba(30, 44, 58, .85); color: #dfe7ef; font-size: 13px; padding: 4px 11px; border-radius: 12px; margin: 3px 0; max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .date { font-weight: 500; }
+  .svc b { font-weight: 500; }
+
+  .row { display: flex; align-items: flex-end; gap: 7px; }
+  .row.out { justify-content: flex-end; padding-right: 2px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13.5px; font-weight: 500; overflow: hidden; }
+  .av img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.16); }
+  .av.bot { background: #0b1020; }
+  .av.ghost { visibility: hidden; }
+  .stack { display: flex; flex-direction: column; gap: 4px; max-width: 322px; }
+
+  .bubble { position: relative; background: #182533; padding: 6px 10px 7px; border-radius: 15px; font-size: 15px; line-height: 1.38; max-width: 322px; }
+  .bubble.tail { border-bottom-left-radius: 4px; }
+  .bubble.tail::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 9px; height: 15px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M9 0v15H1.2c-.9 0-1.3-1-.7-1.6C4.6 9.6 8.4 5.6 9 0z' fill='%23182533'/%3E%3C/svg%3E"); }
+  .out .bubble { background: #2b5278; }
+  .out .bubble.tail { border-bottom-left-radius: 15px; border-bottom-right-radius: 4px; }
+  .out .bubble.tail::before { left: auto; right: -7px; transform: scaleX(-1);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M9 0v15H1.2c-.9 0-1.3-1-.7-1.6C4.6 9.6 8.4 5.6 9 0z' fill='%232b5278'/%3E%3C/svg%3E"); }
+  .name { font-size: 14px; font-weight: 500; margin-bottom: 1px; }
+  .meta { float: right; font-size: 12px; color: #6d8094; margin: 7px 0 -5px 10px; display: flex; gap: 3px; align-items: center; }
+  .out .meta { color: #7eaad6; }
+  .bubble i { color: #a7b6c6; font-style: italic; }
+  .bubble .gap { height: 7px; }
+  .ln { color: #6ab3f3; }
+  .out .ln { color: #9fd0ff; }
+
+  .kb { display: flex; flex-direction: column; gap: 4px; margin-top: -1px; }
+  .kb .r { display: flex; gap: 4px; }
+  .btn { flex: 1; background: rgba(32, 48, 64, .82); border-radius: 9px; height: 38px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: #fff; position: relative; padding: 0 8px; white-space: nowrap; }
+  .btn .arr { position: absolute; top: 4px; right: 5px; width: 9px; height: 9px; }
+
+  .doc { display: flex; gap: 11px; align-items: center; padding: 2px 0 0; min-width: 236px; }
+  .doc .ic { width: 46px; height: 46px; border-radius: 50%; background: #3e8bd8; display: grid; place-items: center; flex: none; }
+  .doc .fn { font-size: 15px; font-weight: 500; }
+  .doc .sz { font-size: 13px; color: #7f91a4; margin-top: 2px; }
+  .caption { margin-top: 6px; }
+
+  .composer { height: 54px; background: #17212b; display: flex; align-items: center; padding: 0 14px; gap: 14px; color: #6d7f8f; font-size: 16px; flex: none; }
+  .composer .ph { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ 1. Add the bot: it asks for consent ============ -->
+<div class="phone" data-time="8:00">
+  <div class="chat">
+    <div class="date">Sunday, 6 December</div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div>guys we never meet up anymore 😭<span class="meta">7:58</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ff8ec5,#e0569a)">C</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ff7ab8">Chloe</div>ya lah, someone plan pls<span class="meta">7:59</span></div></div>
+    </div>
+    <div class="row out">
+      <div class="stack"><div class="bubble tail">ok I'm adding a bot for this 😎<span class="meta">7:59 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
+    </div>
+    <div class="svc"><b>Ana</b> added <b>LetsMeet</b></div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack">
+        <div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>👋 Hi! I'm <b>LetsMeet</b>. I find a time when everyone's free: no polls, no links, no sign-ups.
+          <div class="gap"></div>
+          • I only read the chat <b>after someone tags me</b>, and I stop as soon as you type <span class="ln">/plan</span> (or after 24h).<br/>
+          • 🔒 I keep only who's busy when, <b>never your messages</b>, and it expires on its own.<br/>
+          • 🙈 I never say why someone's busy, just “4/5 likely free”.<br/>
+          • <span class="ln">/cancel</span> stops me and forgets what I heard.
+          <div class="gap"></div>
+          An admin needs to tap Enable before I read anything.<span class="meta">8:00</span>
+        </div>
+        <div class="kb"><div class="r"><div class="btn">✅ Enable LetsMeet (admins)</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. Enable: Ready! + quick guide ============ -->
+<div class="phone" data-time="8:01">
+  <div class="chat">
+    <div class="row out">
+      <div class="stack"><div class="bubble tail">ok I'm adding a bot for this 😎<span class="meta">7:59 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
+    </div>
+    <div class="svc"><b>Ana</b> added <b>LetsMeet</b></div>
+    <div class="row">
+      <div class="av bot ghost"></div>
+      <div class="stack"><div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>✅ <b>Ready!</b> Enabled by <span class="ln">Ana</span>.<br/>I'm not reading anything yet. When you want to meet, tag me (or type <span class="ln">/listen</span>), chat about times, then type <span class="ln">/plan</span>.<br/>🕒 Times are in <b>Asia/Singapore</b>.<span class="meta">edited 8:01</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail"><b>LetsMeet Quick Guide</b><br/>1️⃣ Tag me or use <span class="ln">/listen</span> to start listening to chats.<br/>2️⃣ Chat about your availability (“tmr 8pm?”, “Monday works”).<br/>3️⃣ Type <span class="ln">/plan</span> to stop listening and post a poll.<br/>4️⃣ Vote for every time that works—I’ll confirm it once there’s a match 🎉
+        <div class="gap"></div>
+        <b>Commands</b><br/><span class="ln">/listen</span>: start listening for meeting times<br/><span class="ln">/plan</span>: find a time (e.g. <span class="ln">/plan</span> next week 2h)<br/><span class="ln">/cancel</span>: stop listening and forget what I heard, or cancel the current plan<br/><span class="ln">/help</span>: LetsMeet quick guide
+        <div class="gap"></div>
+        <b>Edit a poll</b> (reply to the poll message):<br/>• “A start 7pm” → moves A<br/>• “B start 8pm” → moves B<br/>• “duration is 3 hours” → sets duration<br/>• “add Sat 3pm” → adds a slot<span class="meta">8:01</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. Tag to listen, friends chat ============ -->
+<div class="phone" data-time="8:10">
+  <div class="chat">
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail"><b>LetsMeet Quick Guide</b><br/>1️⃣ Tag me or use <span class="ln">/listen</span> to start listening to chats.<br/>2️⃣ Chat about your availability (“tmr 8pm?”, “Monday works”).<br/>3️⃣ Type <span class="ln">/plan</span> to stop listening and post a poll.<br/>4️⃣ Vote for every time that works—I’ll confirm it once there’s a match 🎉
+        <div class="gap"></div>
+        <b>Commands</b><br/><span class="ln">/listen</span>: start listening for meeting times<br/><span class="ln">/plan</span>: find a time (e.g. <span class="ln">/plan</span> next week 2h)<br/><span class="ln">/cancel</span>: stop listening and forget what I heard, or cancel the current plan<br/><span class="ln">/help</span>: LetsMeet quick guide
+        <div class="gap"></div>
+        <b>Edit a poll</b> (reply to the poll message):<br/>• “A start 7pm” → moves A<br/>• “B start 8pm” → moves B<br/>• “duration is 3 hours” → sets duration<br/>• “add Sat 3pm” → adds a slot<span class="meta">8:01</span></div></div>
+    </div>
+    <div class="row out">
+      <div class="stack"><div class="bubble tail"><span class="ln">@MyLetsMeetBot</span> help us find a time!<span class="meta">8:02 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
+    </div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack">
+        <div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>👀 <b>I am listening now</b> (started by <span class="ln">Ana</span>)<div class="gap"></div>Everyone can start discussing now — just mention when you're free (e.g. <i>“tmr 8pm?”</i>, <i>“Mon works”</i>).<br/>Tap <b>Plan now</b> or <span class="ln">/plan</span> when ready (auto-stops Mon 7 Dec, 8 PM).<div class="gap"></div>🔒 Only saves free times, not messages<br/>❌ <span class="ln">/cancel</span> to stop listening<span class="meta">8:02</span></div>
+        <div class="kb"><div class="r"><div class="btn">🗓 Plan now</div><div class="btn">✖ Stop listening</div></div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div>dinner tmr?<span class="meta">8:03</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ff8ec5,#e0569a)">C</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ff7ab8">Chloe</div>tmr 8pm can 🙋‍♀️<span class="meta">8:04</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#5fd38a,#2fa864)">D</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#5fd38a">Dev</div>I work till 9 tmr 😩 Tue 8pm better<span class="meta">8:06</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ffb36b,#f08a3a)">M</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ffa45c">Mia</div>Tue 8pm also can!<span class="meta">8:07</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div>either works for me 👍<span class="meta">8:09</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 4. Tag "plan": the bot posts the times people said ============ -->
+<div class="phone" data-time="8:12">
+  <div class="chat">
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ff8ec5,#e0569a)">C</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ff7ab8">Chloe</div>tmr 8pm can 🙋‍♀️<span class="meta">8:04</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#5fd38a,#2fa864)">D</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#5fd38a">Dev</div>I work till 9 tmr 😩 Tue 8pm better<span class="meta">8:06</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ffb36b,#f08a3a)">M</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ffa45c">Mia</div>Tue 8pm also can!<span class="meta">8:07</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div>either works for me 👍<span class="meta">8:09</span></div></div>
+    </div>
+    <div class="row out">
+      <div class="stack"><div class="bubble tail"><span class="ln">@MyLetsMeetBot</span> plan<span class="meta">8:11 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
+    </div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack">
+        <div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>📅 <b>LetsMeet</b> (3h)<br/>Pick all times that work (locks at 3 votes):
+          <div class="gap"></div>
+          <b>A · Tue 8 Dec · 8–11 PM</b> ⭐<br/>3 free in chat · ✅ 0
+          <div class="gap"></div>
+          <b>B · Mon 7 Dec · 8–11 PM</b><br/>2 free in chat · ✅ 0
+          <div class="gap"></div>
+          0/5 voted · ⏰ Closes Mon 7 Dec, 2 PM<br/>Reply to edit: <i>“start 7pm”, “add Sat 3pm”</i><span class="meta">8:12</span>
+        </div>
+        <div class="kb">
+          <div class="r"><div class="btn">⭐ A · Tue 8, 8 PM</div></div>
+          <div class="r"><div class="btn">B · Mon 7, 8 PM</div></div>
+          <div class="r"><div class="btn">😕 None work</div><div class="btn">⚙️ Options</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 5. Votes in: final check, locked, pinned, calendar ============ -->
+<div class="phone" data-time="8:41" data-pinned="🔒 Locked: Tue 8 Dec · 8–11 PM">
+  <div class="chat">
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail">📅 <b>LetsMeet</b> (3h)<br/>🔒 Locked <b>A</b>. Details below 👇
+        <div class="gap"></div>
+        <b>A · Tue 8 Dec · 8–11 PM</b> 🔒<br/>4 free in chat · ✅ 3&nbsp; Dev, Ana, Mia
+        <div class="gap"></div>
+        <b>B · Mon 7 Dec · 8–11 PM</b><br/>2 free in chat · ✅ 1&nbsp; Chloe<span class="meta">edited 8:40</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ffb36b,#f08a3a)">M</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ffa45c">Mia</div>voted A 🙌<span class="meta">8:38</span></div></div>
+    </div>
+    <div class="svc"><b>LetsMeet</b> pinned “🎯 Final check: Tue 8 Dec · 8–11 PM”</div>
+    <div class="row">
+      <div class="av ghost"></div>
+      <div class="stack"><div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>✅ <b>Tue 8 Dec · 8–11 PM</b> confirmed by Ana.<span class="meta">edited 8:40</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av ghost"></div>
+      <div class="stack">
+        <div class="bubble">🔒 <b>Locked: Tue 8 Dec · 8–11 PM</b><br/>We have a time! 🎉<br/>✅ Dev, Ana, Mia are in<br/>📎 Calendar invite below.<span class="meta">8:40</span></div>
+        <div class="kb">
+          <div class="r"><div class="btn">📅 Add to Google Calendar<svg class="arr" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M3 1h6v6M9 1L2 8"/></svg></div></div>
+          <div class="r"><div class="btn">😬 I can't make it</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail"><div class="doc">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+        <div><div class="fn">trip67chill-2026-12-08.ics</div><div class="sz">1 KB</div></div>
+      </div><div class="caption">📎 Tue 8 Dec · 8–11 PM: tap to add to your calendar<span class="meta">8:40</span></div></div></div>
+    </div>
+    <div class="svc"><b>LetsMeet</b> pinned “🔒 Locked: Tue 8 Dec · 8–11 PM”</div>
+  </div>
+</div>
+
+<!-- ============ 6. /cancel: stop listening and forget ============ -->
+<div class="phone" data-time="9:32" data-pinned="🔒 Locked: Tue 8 Dec · 8–11 PM">
+  <div class="chat">
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail"><div class="doc">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+        <div><div class="fn">trip67chill-2026-12-08.ics</div><div class="sz">1 KB</div></div>
+      </div><div class="caption">📎 Tue 8 Dec · 8–11 PM: tap to add to your calendar<span class="meta">8:40</span></div></div></div>
+    </div>
+    <div class="svc"><b>LetsMeet</b> pinned “🔒 Locked: Tue 8 Dec · 8–11 PM”</div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#5fd38a,#2fa864)">D</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#5fd38a">Dev</div>see you all Tue! 🎉<span class="meta">8:45</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div><span class="ln">@MyLetsMeetBot</span> movie after?<span class="meta">9:28</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#a99bff">LetsMeet</div>✖ <b>Stopped listening</b> (Ana). I forgot everything I picked up.<span class="meta">edited 9:31</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ff8ec5,#e0569a)">C</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ff7ab8">Chloe</div>eh we already got Tue lah 😂<span class="meta">9:30</span></div></div>
+    </div>
+    <div class="row out">
+      <div class="stack"><div class="bubble tail"><span class="ln">/cancel</span><span class="meta">9:31 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
+    </div>
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#a99bff">LetsMeet</div>✖ Stopped listening and forgot what I heard. Tag me again whenever you want to plan.<span class="meta">9:31</span></div></div>
+    </div>
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div>haha ok ok, Tue it is 😅<span class="meta">9:32</span></div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+  const ICONS = `<svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+    <span style="font-size:12px">5G</span>
+    <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="#fff"/><rect x="22.5" y="4" width="2" height="4" rx="1" fill="#fff" fill-opacity=".5"/></svg>`;
+  const HEADER = `<div class="header">
+    <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+    <div class="gav">T</div>
+    <div class="title"><b>Trip67Chill</b><span>6 members</span></div>
+    <div class="act">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#aebccb" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#aebccb"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </div></div>`;
+  const PIN = (t) => `<div class="pinned"><div class="line"></div><div class="t"><b>Pinned Message</b><span>${t}</span></div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7f91a4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5M9 11l-4-4 2-2 5 1 4-4"/></svg></div>`;
+  const COMPOSER = `<div class="composer">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><circle cx="9" cy="10" r=".6" fill="#6d7f8f"/><circle cx="15" cy="10" r=".6" fill="#6d7f8f"/></svg>
+    <span class="ph">Message</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>`;
+
+  const only = Number(new URLSearchParams(location.search).get("p")) || 0;
+  document.querySelectorAll(".phone").forEach((ph, i) => {
+    ph.insertAdjacentHTML("afterbegin", `<div class="top"><div class="status"><span>${ph.dataset.time}</span><span class="icons">${ICONS}</span></div>${HEADER}${ph.dataset.pinned ? PIN(ph.dataset.pinned) : ""}</div>`);
+    ph.insertAdjacentHTML("beforeend", COMPOSER);
+    if (only && i + 1 !== only) ph.style.display = "none";
+  });
+</script>
+</body>
+</html>

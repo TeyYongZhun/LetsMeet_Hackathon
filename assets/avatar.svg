@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 640 640">
+  <!-- LetsMeet bot profile picture: Meetie (happy) on a dark background. Same shapes as demo/web/src/components/Mascot.tsx. -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#b3a4ff" />
+      <stop offset="1" stop-color="#5b7cf0" />
+    </linearGradient>
+    <radialGradient id="bg" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0" stop-color="#121a33" />
+      <stop offset="1" stop-color="#0b1020" />
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%">
+      <feGaussianBlur stdDeviation="2.2" />
+    </filter>
+  </defs>
+  <rect width="640" height="640" fill="url(#bg)" />
+  <g transform="translate(26 35.6) scale(4.9)">
+    <ellipse cx="60" cy="114" rx="30" ry="4.5" fill="#000" opacity="0.45" filter="url(#soft)" />
+    <!-- arms -->
+    <path d="M17 74 q-10 5 -8 16" stroke="#8b8cf6" stroke-width="9" stroke-linecap="round" fill="none" />
+    <path d="M103 74 q10 5 8 16" stroke="#7183f2" stroke-width="9" stroke-linecap="round" fill="none" />
+    <!-- binder rings -->
+    <rect x="35" y="6" width="10" height="22" rx="5" fill="#dfe3ff" stroke="#8e95e8" stroke-width="2" />
+    <rect x="75" y="6" width="10" height="22" rx="5" fill="#dfe3ff" stroke="#8e95e8" stroke-width="2" />
+    <!-- body + page -->
+    <rect x="14" y="17" width="92" height="90" rx="28" fill="url(#body)" />
+    <ellipse cx="33" cy="27" rx="9" ry="4" fill="#fff" opacity="0.35" />
+    <rect x="23" y="38" width="74" height="60" rx="21" fill="#fdfcff" />
+    <!-- cheeks -->
+    <ellipse cx="35" cy="77" rx="7.5" ry="4.2" fill="#ff8fb1" opacity="0.6" />
+    <ellipse cx="85" cy="77" rx="7.5" ry="4.2" fill="#ff8fb1" opacity="0.6" />
+    <!-- eyes -->
+    <ellipse cx="46" cy="63" rx="6.2" ry="7.6" fill="#24204a" />
+    <circle cx="48" cy="59.5" r="2.3" fill="#fff" />
+    <circle cx="43.8" cy="66.5" r="1.1" fill="#fff" opacity="0.8" />
+    <ellipse cx="74" cy="63" rx="6.2" ry="7.6" fill="#24204a" />
+    <circle cx="76" cy="59.5" r="2.3" fill="#fff" />
+    <circle cx="71.8" cy="66.5" r="1.1" fill="#fff" opacity="0.8" />
+    <!-- mouth -->
+    <path d="M52 77 q8 8 16 0" stroke="#24204a" stroke-width="3.6" stroke-linecap="round" fill="none" />
+  </g>
+</svg>

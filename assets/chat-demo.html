@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!-- Source for assets/chat-demo.png (README screenshot): two phones, "plan" and "locked + pinned".
+     Render with headless Chrome:
+     chrome --headless=new --hide-scrollbars --force-device-scale-factor=2.5 --window-size=840,1000 --default-background-color=00000000 --virtual-time-budget=8000 --screenshot=chat-demo.png chat-demo.html -->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Color+Emoji&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body { font-family: "Roboto", "Noto Color Emoji", sans-serif; color: #f5f5f5; -webkit-font-smoothing: antialiased; }
+  .wrap { display: flex; gap: 40px; width: 840px; }
+  .phone { width: 400px; height: 1000px; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; background: #0e1621; position: relative; }
+
+  /* status bar + header */
+  .status { height: 30px; background: #17212b; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 13px; font-weight: 500; flex: none; }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .header { height: 56px; background: #17212b; display: flex; align-items: center; padding: 0 10px 0 6px; gap: 10px; flex: none; position: relative; z-index: 2; }
+  .header .back { width: 34px; display: grid; place-items: center; }
+  .gav { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(#ff9a5a, #f0663c); display: grid; place-items: center; font-weight: 500; font-size: 15px; }
+  .header .title { flex: 1; line-height: 1.25; }
+  .header .title b { font-weight: 500; font-size: 16.5px; display: block; }
+  .header .title span { font-size: 13.5px; color: #7f91a4; }
+  .header .act { display: flex; gap: 20px; padding-right: 8px; }
+  .shadow { box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25); position: relative; z-index: 2; flex: none; }
+
+  /* pinned bar */
+  .pinned { background: #17212b; border-top: 1px solid #0f1923; display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 14px; }
+  .pinned .line { width: 2.5px; height: 34px; border-radius: 2px; background: #5eb5f7; flex: none; }
+  .pinned .t { flex: 1; line-height: 1.3; min-width: 0; }
+  .pinned .t b { display: block; color: #5eb5f7; font-size: 14px; font-weight: 500; }
+  .pinned .t span { display: block; font-size: 14px; color: #e9eef3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* chat area */
+  .chat { flex: 1; min-height: 0; overflow: hidden; padding: 10px 8px 8px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; position: relative;
+    background-color: #0e1621;
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(60, 90, 140, .18), transparent 45%),
+      radial-gradient(circle at 85% 70%, rgba(80, 60, 140, .16), transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='1.6'%3E%3Ccircle cx='20' cy='22' r='7'/%3E%3Cpath d='M70 15l6 10h-12z'/%3E%3Crect x='92' y='60' width='14' height='14' rx='3'/%3E%3Cpath d='M30 80c5-6 12-6 16 0'/%3E%3Cpath d='M78 95l4 4 8-9'/%3E%3Ccircle cx='100' cy='20' r='3'/%3E%3Cpath d='M10 105h14M17 98v14'/%3E%3C/svg%3E");
+  }
+  .chat > * { flex: none; }
+  .date, .svc { align-self: center; background: rgba(30, 44, 58, .85); color: #dfe7ef; font-size: 13px; font-weight: 500; padding: 4px 11px; border-radius: 12px; margin: 3px 0; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .svc { font-weight: 400; }
+  .svc b { font-weight: 500; }
+
+  .row { display: flex; align-items: flex-end; gap: 7px; }
+  .row.out { justify-content: flex-end; padding-right: 2px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13.5px; font-weight: 500; overflow: hidden; }
+  .av img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.16); }
+  .av.bot { background: #0b1020; }
+  .av.ghost { visibility: hidden; }
+  .stack { display: flex; flex-direction: column; gap: 4px; max-width: 318px; }
+
+  .bubble { position: relative; background: #182533; padding: 6px 10px 7px; border-radius: 15px; font-size: 15px; line-height: 1.38; max-width: 318px; }
+  .bubble.tail { border-bottom-left-radius: 4px; }
+  .bubble.tail::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 9px; height: 15px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M9 0v15H1.2c-.9 0-1.3-1-.7-1.6C4.6 9.6 8.4 5.6 9 0z' fill='%23182533'/%3E%3C/svg%3E"); }
+  .out .bubble { background: #2b5278; }
+  .out .bubble.tail { border-bottom-left-radius: 15px; border-bottom-right-radius: 4px; }
+  .out .bubble.tail::before { left: auto; right: -7px; transform: scaleX(-1);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M9 0v15H1.2c-.9 0-1.3-1-.7-1.6C4.6 9.6 8.4 5.6 9 0z' fill='%232b5278'/%3E%3C/svg%3E"); }
+  .name { font-size: 14px; font-weight: 500; margin-bottom: 1px; }
+  .meta { float: right; font-size: 12px; color: #6d8094; margin: 7px 0 -5px 10px; display: flex; gap: 3px; align-items: center; }
+  .out .meta { color: #7eaad6; }
+  .bubble i { color: #a7b6c6; font-style: italic; }
+  .bubble .gap { height: 7px; }
+  .mention { color: #6ab3f3; }
+
+  .kb { display: flex; flex-direction: column; gap: 4px; margin-top: -1px; }
+  .kb .r { display: flex; gap: 4px; }
+  .btn { flex: 1; background: rgba(32, 48, 64, .82); border-radius: 9px; height: 38px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: #fff; position: relative; padding: 0 8px; white-space: nowrap; }
+  .btn .arr { position: absolute; top: 4px; right: 5px; width: 9px; height: 9px; }
+
+  .doc { display: flex; gap: 11px; align-items: center; padding: 2px 0 0; min-width: 236px; }
+  .doc .ic { width: 46px; height: 46px; border-radius: 50%; background: #3e8bd8; display: grid; place-items: center; flex: none; }
+  .doc .fn { font-size: 15px; font-weight: 500; }
+  .doc .sz { font-size: 13px; color: #7f91a4; margin-top: 2px; }
+  .caption { margin-top: 6px; }
+
+  /* composer */
+  .composer { height: 54px; background: #17212b; display: flex; align-items: center; padding: 0 14px; gap: 14px; color: #6d7f8f; font-size: 16px; flex: none; }
+  .composer .ph { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= Phone 1: chat → offer → vote ================= -->
+<div class="phone">
+  <div class="shadow">
+    <div class="status"><span>9:44</span><span class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <span style="font-size:12px">5G</span>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="#fff"/><rect x="22.5" y="4" width="2" height="4" rx="1" fill="#fff" fill-opacity=".5"/></svg>
+    </span></div>
+    <div class="header">
+      <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+      <div class="gav">WC</div>
+      <div class="title"><b>Weekend Crew</b><span>5 members</span></div>
+      <div class="act">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#aebccb" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#aebccb"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="date">Today</div>
+
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#ff8ec5,#e0569a)">C</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#ff7ab8">Chloe</div>landing Sat 4pm from Bali 🌴<span class="meta">9:41</span></div></div>
+    </div>
+
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#5fd38a,#2fa864)">D</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#5fd38a">Dev</div>late shifts all week ugh 😩<span class="meta">9:42</span></div></div>
+    </div>
+
+    <div class="row out">
+      <div class="stack"><div class="bubble tail">we should hang out this weekend!!<span class="meta">9:43
+        <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="#7eaad6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.5l3 3 6-7M7 8.5l1 0 6-7"/></svg></span></div></div>
+    </div>
+
+    <div class="row">
+      <div class="av ghost"></div>
+      <div class="stack">
+        <div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>👋 Sounds like a hangout! Want me to find a time this weekend?<span class="meta">9:43</span></div>
+        <div class="kb">
+          <div class="r"><div class="btn">✅ Yes, this weekend</div></div>
+          <div class="r"><div class="btn">Next week</div><div class="btn">Next 2 weeks</div><div class="btn">No thanks</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack">
+        <div class="bubble">🗓 <b>Pick the times that work</b> · this weekend · 3h<br/>Tap every time you can make. Locks when <b>3</b> people pick the same one.
+          <div class="gap"></div>
+          <b>A</b> · Sat 12 Dec · 6–9 PM<br/>&nbsp;&nbsp;&nbsp;<i>4/5 likely free</i><br/>&nbsp;&nbsp;&nbsp;✅ 2&nbsp; Ana, Chloe
+          <div class="gap"></div>
+          <b>B</b> · Sun 13 Dec · 2–5 PM<br/>&nbsp;&nbsp;&nbsp;<i>3/5 likely free</i><br/>&nbsp;&nbsp;&nbsp;✅ 1&nbsp; Ben
+          <div class="gap"></div>
+          <b>C</b> · Fri 11 Dec · 6–9 PM<br/>&nbsp;&nbsp;&nbsp;<i>2/5 likely free</i><br/>&nbsp;&nbsp;&nbsp;✅ 0
+          <div class="gap"></div>
+          🗳 3 of 5 voted · closes Fri 6 PM<span class="meta">9:44</span>
+        </div>
+        <div class="kb">
+          <div class="r"><div class="btn">A · Sat 12, 6 PM&nbsp; ✅ 2</div></div>
+          <div class="r"><div class="btn">B · Sun 13, 2 PM&nbsp; ✅ 1</div></div>
+          <div class="r"><div class="btn">C · Fri 11, 6 PM</div></div>
+          <div class="r"><div class="btn">😕 None work</div><div class="btn">⚙️ Options</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="composer">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><circle cx="9" cy="10" r=".6" fill="#6d7f8f"/><circle cx="15" cy="10" r=".6" fill="#6d7f8f"/></svg>
+    <span class="ph">Message</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+  </div>
+</div>
+
+<!-- ================= Phone 2: final check → locked + pinned ================= -->
+<div class="phone">
+  <div class="shadow">
+    <div class="status"><span>10:12</span><span class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <span style="font-size:12px">5G</span>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="14" height="8" rx="1.6" fill="#fff"/><rect x="22.5" y="4" width="2" height="4" rx="1" fill="#fff" fill-opacity=".5"/></svg>
+    </span></div>
+    <div class="header">
+      <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+      <div class="gav">WC</div>
+      <div class="title"><b>Weekend Crew</b><span>5 members</span></div>
+      <div class="act">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#aebccb" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#aebccb"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </div>
+    </div>
+    <div class="pinned">
+      <div class="line"></div>
+      <div class="t"><b>Pinned Message</b><span>🔒 Locked: Sat 12 Dec · 6–9 PM</span></div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7f91a4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5M9 11l-4-4 2-2 5 1 4-4"/></svg>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack">
+        <div class="bubble tail">🗓 <b>Pick the times that work</b> · this weekend · 3h<br/>🔒 Locked <b>A</b>. Details below 👇
+          <div class="gap"></div>
+          🔒 <b>A</b> · Sat 12 Dec · 6–9 PM<br/>&nbsp;&nbsp;&nbsp;<i>4/5 likely free</i><br/>&nbsp;&nbsp;&nbsp;✅ 3&nbsp; Ana, Chloe, Ben
+          <div class="gap"></div>
+          <b>B</b> · Sun 13 Dec · 2–5 PM<br/>&nbsp;&nbsp;&nbsp;<i>3/5 likely free</i><br/>&nbsp;&nbsp;&nbsp;✅ 1&nbsp; Ben
+          <div class="gap"></div>
+          <b>C</b> · Fri 11 Dec · 6–9 PM<br/>&nbsp;&nbsp;&nbsp;<i>2/5 likely free</i><br/>&nbsp;&nbsp;&nbsp;✅ 0
+          <span class="meta">edited 10:12</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="av" style="background:linear-gradient(#6cb8ff,#3a86e0)">B</div>
+      <div class="stack"><div class="bubble tail"><div class="name" style="color:#6cb8ff">Ben</div>A works for me too 🙌<span class="meta">10:05</span></div></div>
+    </div>
+
+    <div class="svc"><b>LetsMeet</b> pinned “🎯 Final check: Sat 12 Dec · 6–9 PM”</div>
+
+    <div class="row">
+      <div class="av ghost"></div>
+      <div class="stack">
+        <div class="bubble"><div class="name" style="color:#a99bff">LetsMeet</div>✅ <b>Sat 12 Dec · 6–9 PM</b> confirmed by Ana.<span class="meta">edited 10:12</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="av ghost"></div>
+      <div class="stack">
+        <div class="bubble">🔒 <b>Locked: Sat 12 Dec · 6–9 PM</b><br/>We have a time! 🎉<br/>✅ Ana, Chloe, Ben are in<br/>📎 Calendar invite below.<span class="meta">10:12</span></div>
+        <div class="kb">
+          <div class="r"><div class="btn">📅 Add to Google Calendar<svg class="arr" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M3 1h6v6M9 1L2 8"/></svg></div></div>
+          <div class="r"><div class="btn">😬 I can't make it</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="av bot"><img src="avatar-2048.png" alt="" /></div>
+      <div class="stack">
+        <div class="bubble tail"><div class="doc">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+          <div><div class="fn">weekend-crew-2026-12-12.ics</div><div class="sz">1 KB</div></div>
+        </div>
+        <div class="caption">📎 Sat 12 Dec · 6–9 PM: tap to add to your calendar<span class="meta">10:12</span></div></div>
+      </div>
+    </div>
+
+    <div class="svc"><b>LetsMeet</b> pinned “🔒 Locked: Sat 12 Dec · 6–9 PM”</div>
+  </div>
+
+  <div class="composer">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><circle cx="9" cy="10" r=".6" fill="#6d7f8f"/><circle cx="15" cy="10" r=".6" fill="#6d7f8f"/></svg>
+    <span class="ph">Message</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6d7f8f" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

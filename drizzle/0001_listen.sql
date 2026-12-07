@@ -1,0 +1,1 @@
+ALTER TABLE `groups` ADD `listen_json` text;

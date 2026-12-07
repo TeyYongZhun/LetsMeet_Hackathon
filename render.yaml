@@ -1,0 +1,14 @@
+# Render Blueprint: deploys the Web Demo Studio (not the Telegram bot).
+# Render dashboard → New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: letsmeet-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx vite build demo/web
+    startCommand: npx tsx src/platform/web/server.ts
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DEFAULT_TZ
+        value: Asia/Singapore

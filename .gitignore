@@ -1,0 +1,10 @@
+node_modules/
+data/
+out/
+dist/
+demo/web/dist/
+.env
+*.db
+*.db-wal
+*.db-shm
+coverage/

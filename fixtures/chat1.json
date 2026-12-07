@@ -1,0 +1,33 @@
+{
+  "title": "Weekend Crew",
+  "tz": "Asia/Singapore",
+  "start": "2026-12-09T10:00:00+08:00",
+  "admin": "ana",
+  "members": [
+    { "id": "ana", "name": "Ana", "username": "ana" },
+    { "id": "ben", "name": "Ben", "username": "benny" },
+    { "id": "chloe", "name": "Chloe", "username": "chloe" },
+    { "id": "dev", "name": "Dev", "username": "devr" },
+    { "id": "maya", "name": "Maya", "username": "maya" }
+  ],
+  "script": [
+    { "tap": { "by": "ana", "kind": "consent", "label": "Enable" } },
+    { "after": "2m", "from": "chloe", "text": "landing Sat 4pm from Bali 🌴" },
+    { "after": "1m", "from": "dev", "text": "late shifts all week ugh" },
+    { "after": "1m", "from": "maya", "text": "broke until payday lol" },
+    { "after": "2m", "from": "ben", "text": "sunday brunch with my parents, can't escape" },
+    { "after": "1m", "from": "maya", "text": "if my exam gets moved I might be busy sat" },
+    { "after": "2m", "from": "ana", "text": "we should hang out this weekend!!" },
+    { "after": "30s", "tap": { "by": "ana", "kind": "intent_prompt", "label": "Yes" } },
+    { "after": "2m", "vote": { "by": "chloe", "pick": "A" } },
+    { "after": "1m", "vote": { "by": "ben", "pick": "AB" } },
+    { "after": "1m", "vote": { "by": "maya", "pick": "B" } },
+    { "after": "1m", "vote": { "by": "dev", "pick": "none" } },
+    { "after": "1m", "vote": { "by": "ana", "pick": "A" } },
+    { "travelTo": "pre_event" },
+    { "after": "2h", "tap": { "by": "ben", "kind": "reminder", "label": "can't make it" } },
+    { "after": "20m", "tap": { "by": "chloe", "kind": "reminder", "label": "can't make it" } },
+    { "after": "10m", "tap": { "by": "ana", "kind": "dropout", "label": "Keep" } },
+    { "after": "1h", "tap": { "by": "chloe", "kind": "lock", "label": "can't make it" } }
+  ]
+}

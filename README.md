@@ -150,6 +150,9 @@ LetsMeet/
 LetsMeet is one Node.js process with a SQLite file. Any always-on server with a persistent disk works
 (a small VPS, or Fly.io / Railway with a volume).
 
+**Free 24/7 hosting:** see [deploy/google-cloud.md](deploy/google-cloud.md) to run it on Google Cloud's
+free `e2-micro` VM. One script ([deploy/gcp-setup.sh](deploy/gcp-setup.sh)) does the setup and updates.
+
 **1. Create the bot.** In [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token. Then
 send `/setprivacy` → your bot → **Disable**, so it can read group messages (or make the bot a group admin instead).
 
